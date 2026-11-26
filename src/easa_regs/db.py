@@ -84,10 +84,15 @@ _SUPERSEDED = sorted({b for olds in SUPERSEDES.values() for b in olds})
 SUPERSEDED_LAST = "(r.book IN (" + ",".join(f"'{b}'" for b in _SUPERSEDED) + "))" if _SUPERSEDED else "0"
 TYPE_ORDER = "CASE content_type WHEN 'IR' THEN 0 WHEN 'AMC' THEN 1 WHEN 'GM' THEN 2 WHEN 'CS' THEN 3 ELSE 4 END"
 REF_TOKEN = re.compile(
+    r"\bEASA\.[A-Z]\.\d+[A-Z]?\b(?:\s+Section\s+[A-Z]{1,2}\b)?|"             # TCDS 'EASA.A.030 Section D' (first)
     r"\b(?:(?:AMC|GM|CS)\d*\s+)?(?:[A-Z]{2,}[A-Z0-9]*|\d{2,3}\.[A-Z]{1,2})(?:\.[A-Z0-9]+)+(?:\([a-z0-9]+\))*"
     r"|\b(?:AMC|GM|CS|JAR|ACJ)\d*\s?[-]?\s?\d{2}[-.]\d+[A-Z]?\b(?:\([a-z0-9]+\))*"
     # Czech CAA (ÚCL) documents: 'CAA-TI-010-n/99', 'CAA/S-SP-028-4/2020', 'ÚCL-237', 'PO/ST-20-6'
     r"|(?<![\w/])(?:CAA[-/]|ÚCL-|UCL-|PO[-/](?:ST|TI|SL))[\w/.()-]*\d[\w/.()-]*"
+    r"|\bFO\.[A-Z]+\.\d{3,}\b"                                              # EASA application form 'FO.CERT.00037'
+    r"|\b(?:[A-Z]-)?(?:19|20)\d{2}-\d{3,4}(?:R\d+)?(?:-E)?\b"               # AD number '2018-0207-E', 'D-1988-028R1'
+    r"|(?<![\w/.])\d{1,4}/(?:19|20)\d{2}\s*Sb\.(?:\s*,?\s*§\s*\d+[a-z]?)?"   # Czech act: '49/1997 Sb. § 2'
+    r"|(?<![\w/.])(?:\d{1,4}/(?:19|20)\d{2}|(?:19|20)\d{2}/\d{1,4})(?![\w/])"  # act number: '1702/2003', '2018/1139'
     # Czech L series with an optional chapter: 'L 8/A', 'L 2 Hlava 3', 'L 8 Část IIIA Hlava 2', 'L 14 Doplněk A'
     r"|(?<![\w/.-])L\s?(?:\d{1,2}(?:/[IVX]+|/A|\s?H)?|4444|7030|8168(?:/I+)?|8400|10066|10157)(?![\w/])"
     r"(?:\s+(?:Část|Hlava|Doplněk|Dodatek|Příloha)\s+[\w]+)*", re.I)
@@ -288,6 +293,8 @@ NICHE_BOOK_HINTS: dict[str, str] = {
     "BALLOONS": r"balloons?|ballon\w*|BFCL|BOP",
     "UAS": r"drones?|drohne\w*|UAS|UAV|unmanned",
     "AERODROMES": r"aerodrome operator|ADR|flugplatzbetreiber",
+    "OCCURRENCE": r"occurrences?|occurrence reporting|mandatory reporting|voluntary reporting|376/2014|2015/1018|"
+                  r"ECCAIRS|ECR|just culture|hlášení událost\w*|hlaseni udalost\w*|událost\w*|udalost\w*",
     "INITAIR": r"Part[- ]?21|21\.[AB]\.\w+|POA|DOA|POE|DOH|production organi[sz]ations?|design organi[sz]ations?|"
                r"type[- ]certificat\w*|STC|certification basis|airworthiness directives?|Form 1",
     "INFOSEC": r"Part[- ]?IS|IS\.[A-Z]\.?\w*|ISMS|information security|cyber\w*",
@@ -297,6 +304,15 @@ NICHE_BOOK_HINTS: dict[str, str] = {
     "SC22": r"special conditions?|SC[- ][\w.]+|equivalent safety|ESF|DEV-[\w.]+|certification memorand\w*|"
             r"CM-[\w-]+|certification basis|electric propulsion|sustainer|powered sailplanes?",
 }
+NICHE_BOOK_HINTS["TCDS"] = (r"TCDS|type[- ]certificate data sheets?|data sheets?|datov\w* list\w*|EASA\.A\.\d+[\w ]*|"
+                            r"304\w*|Shark|TwinShark|Twin Shark|VSO[- ]?10|Stemme|TSA-M|S6(?:-RT)?|Glasfl\w*|"
+                            r"Libelle|Kestrel|Hornet|Mosquito|H ?301|604|certification basis|certifikační základn\w*")
+NICHE_BOOK_HINTS["AD"] = (r"AD|ADs|airworthiness directives?|příkaz\w* k zachování\w*|PZZ|"
+                          r"(?:[A-Z]-)?(?:19|20)\d{2}-\d{3,4}(?:R\d+)?(?:-E)?|service bulletins?|SB")
+NICHE_BOOK_HINTS["EU_STATUS"] = (r"in force|still valid|valid|repealed|replaced|superseded|platí|platn\w*|zrušen\w*|"
+                                 r"nahrazen\w*|účinn\w*|CELEX|EUR-Lex|\d{1,4}/(?:19|20)\d{2}|(?:19|20)\d{2}/\d{1,4}")
+NICHE_BOOK_HINTS["FORMS"] = (r"forms?|formulář\w*|formular\w*|CAA/F-[\w/.-]+|FO\.[A-Z]+\.\d+|EASA Form \w+|"
+                             r"aktuální vydání|current issue|latest issue|šablon\w*|template")
 NICHE_BOOK_HINTS["JAR22"] = r"JAR[- ]?22[\w.()]*|JAA|ACJ[- ]?22[\w.()]*|joint aviation requirements?"
 # Czech CAA (ÚCL) books: asked for by name, by document code, by the national airworthiness code L8/A, or in Czech
 _UCL_HINT = (r"ÚCL|UCL|CAA[-/][\w/.-]+|Czech|česk\w*|cesk\w*|národní\w*|narodni\w*|L\s?8/A|L\s?6/I+|"
@@ -307,8 +323,10 @@ NICHE_BOOK_HINTS["UCL_PO"] = _UCL_HINT + r"|poradní\w*|poradni\w*|oběžník\w*
 _L_REF = r"L\s?(?:\d{1,2}(?:/[IVX]+|/A|\s?H)?|4444|7030|8168(?:/I+)?|8400|10066|10157)"
 NICHE_BOOK_HINTS["CZ_L"] = (_L_REF + r"|leteck\w* předpis\w*|letecke predpis\w*|předpis\w* L|predpis\w* L|"
                             r"Czech|česk\w*|cesk\w*|národní\w*|narodni\w*|ÚCL|UCL|frazeologi\w*")
+NICHE_BOOK_HINTS["CZ_LAW"] = (r"\d{1,4}/(?:19|20)\d{2}\s*Sb\.?|Sb\.|zákon\w*|zakon\w*|vyhlášk\w*|vyhlask\w*|"
+                              r"nařízení vlády|§\s*\d+\w*|e-Sbírk\w*|Czech law|Czech act|zákoník\w*|Labour Code")
 UCL_BOOKS = {"UCL_SM", "UCL_PO"}
-CZECH_BOOKS = UCL_BOOKS | {"CZ_L"}
+CZECH_BOOKS = UCL_BOOKS | {"CZ_L", "CZ_LAW"}
 # letters that only Czech uses: such a query is about the Czech documents (the EASA books are in English)
 CZECH_LETTERS = re.compile(r"[ěščřžůťďňĚŠČŘŽŮŤĎŇ]")
 NICHE_BOOKS = set(NICHE_BOOK_HINTS)

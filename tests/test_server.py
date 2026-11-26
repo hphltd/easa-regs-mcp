@@ -157,7 +157,7 @@ def test_part21_niche_hints(query, niche):
 
 @pytest.mark.parametrize("query,books", [
     ("glider launch methods SFCL", {"SAILPLANES"}),
-    ("EASA Form 1 release certificate", {"INITAIR"}),
+    ("EASA Form 1 release certificate", {"INITAIR", "FORMS"}),
     ("CS 22.143 flutter", {"CS22"}),
     ("IS.D.OR.200 ISMS", {"INFOSEC"}),
     ("SC-22.2014-01 electric propulsion", {"CS22", "SC22"}),

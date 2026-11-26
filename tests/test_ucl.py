@@ -165,7 +165,7 @@ def test_ucl_get_rule_via_server(ucl_db, monkeypatch):
 
 
 @pytest.mark.parametrize("query,books", [
-    ("zkušební lety", {"UCL_SM", "UCL_PO", "CZ_L"}),          # Czech letters: all Czech books
+    ("zkušební lety", {"UCL_SM", "UCL_PO", "CZ_L", "CZ_LAW"}),  # Czech letters: all Czech books
     ("CAA-TI-010-n/99", {"UCL_SM", "UCL_PO"}),
     ("PO/ST-20-6 klasifikace", {"UCL_PO"}),
     ("L8/A annex", {"UCL_SM", "UCL_PO", "CZ_L"}),

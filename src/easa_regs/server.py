@@ -28,7 +28,15 @@ INSTRUCTIONS = f"""\
 Search and quote the EASA Easy Access Rules (EU aviation regulations): Aircrew (Part-FCL, MED, ARA/ORA, DTO), \
 Air Operations (ORO, CAT, NCO, NCC, SPO, SPA), SERA, Sailplanes (SFCL/SAO), Balloons (BFCL/BOP), \
 Continuing Airworthiness (Part-M/ML/145/CAMO), Initial Airworthiness (Part 21 incl. POA/DOA, Part 21 Light), \
-Information Security (Part-IS), AMC-20, CS-22 (sailplanes, Amendment 3), JAR-22 (Amendment 6, 2001, where the \
+Information Security (Part-IS), Occurrence Reporting (Regulation 376/2014, 2015/1018), the EASA type-certificate \
+data sheets (TCDS) of the HPH, Stemme TSA-M and Glasflügel types and the EASA airworthiness directives (AD) for \
+them, a catalogue of the current ÚCL and EASA forms \
+(book FORMS: number, revision, publication date, link), the legal status of the EU acts cited anywhere in the \
+index (book EU_STATUS: in force / repealed, end of validity, repealed by - check it before citing an older EU \
+regulation), Czech laws and decrees with their status from e-Sbírka (book CZ_LAW, type CZ: e.g. 49/1997 Sb., \
+108/1997 Sb., 262/2006 Sb.; the overview rule '<number> Sb.' states whether the act is in force or repealed \
+and by which act), AMC-20, CS-22 \
+(sailplanes, Amendment 3), JAR-22 (Amendment 6, 2001, where the \
 index includes it), EASA Special Conditions / ESF / \
 deviations / Certification Memoranda for CS-22, the Basic Regulation, UAS (drones) and Aerodromes.
 Also Czech national documents of the Úřad pro civilní letectví (ÚCL, Czech CAA): its directives (book UCL_SM, \
@@ -61,17 +69,25 @@ aircraft under L 8/A).
 5. Check the related AMC/GM listed by get_easa_rule - they often contain the practical detail. Long ÚCL documents \
 are split into parts '<ref> (část N)'; the document rule lists its parts.
 6. If the rules do not answer the question, say so. Other national rules (e.g. LBA/DFS, NfL, the AIP ČR, \
-Czech laws and decrees) and operator manuals are NOT covered.
+Czech acts not in CZ_LAW) and operator manuals are NOT covered.
 {DISCLAIMER}"""
 
 mcp = FastMCP("easa-regs", instructions=INSTRUCTIONS)
 READ_ONLY = ToolAnnotations(readOnlyHint=True, idempotentHint=True, openWorldHint=False)
 
 BookCode = Literal["AIRCREW", "AIROPS", "SERA", "SAILPLANES", "BALLOONS", "CONTAIR", "BASIC", "UAS", "AERODROMES",
-                   "INITAIR", "INFOSEC", "AMC20", "CS22", "SC22", "JAR22", "UCL_SM", "UCL_PO", "CZ_L"]
+                   "INITAIR", "INFOSEC", "AMC20", "CS22", "SC22", "JAR22", "OCCURRENCE", "TCDS", "AD", "FORMS", "UCL_SM",
+                   "UCL_PO", "CZ_L", "CZ_LAW", "EU_STATUS"]
 BOOK_HELP = ("AIRCREW (Part-FCL/MED/CC/ARA/ORA/DTO), AIROPS (ORO/CAT/NCO/NCC/SPO/SPA/IAM), SERA (rules of the air), "
              "SAILPLANES (Part-SFCL/SAO), BALLOONS (Part-BFCL/BOP), CONTAIR (Part-M/ML/145/CAMO/CAO), "
              "BASIC (Basic Regulation 2018/1139), UAS (drones), AERODROMES, "
+             "OCCURRENCE (occurrence reporting: Regulation 376/2014 and the list of occurrences in 2015/1018, with GM), "
+             "TCDS (EASA type-certificate data sheets: EASA.A.030 Glasflügel 304, A.628 TwinShark, A.442 VSO 10, "
+             "A.143 Stemme TSA-M, A.241 Glasflügel sailplanes; one rule per model section, e.g. 'EASA.A.030 Section D'), "
+             "AD (EASA airworthiness directives for the TCDS types: number, dates, affected types, SB, remarks - "
+             "ref is the AD number, e.g. '2018-0207-E'), "
+             "FORMS (catalogue of the current ÚCL and EASA forms: number, revision, date, link - e.g. "
+             "'CAA/F-ST-129-n/07' = EASA Form 20b, 'FO.CERT.00037' = former EASA Form 37), "
              "INITAIR (Part 21: certification, design and production organisations, Part 21 Light; Reg. 748/2012), "
              "INFOSEC (Part-IS: information security, Regs 2023/203 and 2022/1645), "
              "AMC20 (AMC-20 general AMC for airworthiness of products, parts and appliances, e.g. AMC 20-29), "
@@ -80,8 +96,17 @@ BOOK_HELP = ("AIRCREW (Part-FCL/MED/CC/ARA/ORA/DTO), AIROPS (ORO/CAT/NCO/NCC/SPO
              "JAR22 (JAR-22 sailplanes and powered sailplanes, Amendment 6 2001, superseded by CS-22, e.g. JAR 22.143), "
              "UCL_SM (Směrnice ÚCL: Czech CAA directives, in Czech, e.g. CAA-TI-010-n/99 zkušební lety), "
              "UCL_PO (Poradní oběžníky ÚCL: Czech CAA advisory circulars, in Czech, e.g. PO/ST-20-6 to L8/A), "
-             "CZ_L (Letecké předpisy řady L: Czech aviation regulations L 1-L 19, L 8/A, L 4444, L 8168, in Czech)")
-ContentType = Literal["IR", "AMC", "GM", "CS", "SC", "ESF", "DEV", "CM", "JAR", "SM", "PO", "L"]
+             "CZ_L (Letecké předpisy řady L: Czech aviation regulations L 1-L 19, L 8/A, L 4444, L 8168, in Czech), "
+             "CZ_LAW (Czech laws and decrees from e-Sbírka with status - in force / repealed when and by what: "
+             "49/1997 Sb. civil aviation, 108/1997 Sb., 262/2006 Sb. labour code, 133/1985 Sb. fire protection, "
+             "250/2021 Sb. (replaced 50/1978 Sb.), 505/1990 Sb. metrology, 90/2012 Sb. (513/1991 Sb. repealed), "
+             "171/2023 Sb. whistleblowers; one rule per section, e.g. '49/1997 Sb. § 2'), "
+             "EU_STATUS (status of the EU acts cited in the index: in force or not, end of validity, repealed by - "
+             "ref is the act number, e.g. '1702/2003', '2018/1139')")
+ContentType = Literal["IR", "AMC", "GM", "CS", "SC", "ESF", "DEV", "CM", "JAR", "TCDS", "AD", "FORM", "SM", "PO", "L",
+                      "CZ", "EU"]
+CZLAW_DISCLAIMER = ("Informativní znění ze systému e-Sbírka (https://e-sbirka.gov.cz). Závazné je znění vyhlášené ve "
+                    "Sbírce zákonů; ověřte stav a účinnost k datu, které vás zajímá.")
 UCL_DISCLAIMER = ("Neoficiální přepis dokumentu ÚCL (Úřad pro civilní letectví) pouze pro informaci, text vytažen "
                   "z PDF. Závazné je pouze znění zveřejněné ÚCL na https://www.caa.gov.cz/ - před rozhodnutím "
                   "ověřte aktuální verzi dokumentu.")
@@ -191,7 +216,7 @@ def get_easa_rule(
         "citation": db.citation(con, row),
         "source_url": _document_url(text) or (db.book_info(con, row["book"]) or {}).get("landing_page", ""),
         "disclaimer": UCL_DISCLAIMER if row["book"] in db.UCL_BOOKS else L_DISCLAIMER if row["book"] == "CZ_L"
-        else DISCLAIMER,
+        else CZLAW_DISCLAIMER if row["book"] == "CZ_LAW" else DISCLAIMER,
     }
     if superseded:
         out["superseded_versions"] = [{"ref": r["ref"], "book": r["book"], "title": r["title"]} for r in superseded]
@@ -239,8 +264,9 @@ def list_easa_sources() -> dict:
     con = _con()
     rows = [dict(r) for r in con.execute("SELECT code, title, pub_time, landing_page, n_rules, indexed_at FROM books")]
     return {"books": rows, "disclaimer": DISCLAIMER, "attribution": ATTRIBUTION,
-            "not_covered": "National rules other than the ÚCL directives and advisory circulars and the Czech L "
-                           "series (LBA, DFS/AIP, NfL, AIP ČR, Czech laws and decrees), ICAO documents in English, "
+            "not_covered": "National rules other than the ÚCL directives and advisory circulars, the Czech L "
+                           "series and the Czech acts in CZ_LAW (LBA, DFS/AIP, NfL, AIP ČR, other Czech acts), "
+                           "ICAO documents in English, "
                            "operator manuals, "
                            "Basic Regulation (EU) 2018/1139 unless reproduced in a book."}
 

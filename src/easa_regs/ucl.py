@@ -61,8 +61,9 @@ class UclDoc:
 class _Listing(HTMLParser):
     """Collects (section, link text, href, text after the link) for every PDF link on the page."""
 
-    def __init__(self) -> None:
+    def __init__(self, exts: tuple[str, ...] = (".pdf",)) -> None:
         super().__init__(convert_charrefs=True)
+        self.exts = exts
         self.entries: list[dict] = []
         self.section = ""
         self._in_heading = False
@@ -83,7 +84,7 @@ class _Listing(HTMLParser):
         elif tag == "a":
             self._after = None
             href = a.get("href") or ""
-            if urllib.parse.urlsplit(href).path.lower().endswith(".pdf"):
+            if urllib.parse.urlsplit(href).path.lower().endswith(self.exts):
                 self._link = {"section": self.section, "href": href, "text": [], "after": []}
         elif tag == "br" and self._after is not None:
             self._after["after"].append("\n")

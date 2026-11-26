@@ -20,8 +20,10 @@ from .sources import BOOKS
 
 def _downloaded(raw: Path, code: str) -> bool:
     book = BOOKS[code]
-    if book.kind in ("ucl", "lis"):
+    if book.kind in ("ucl", "lis", "tcds", "forms", "eurlex", "ad"):
         return (raw / code / "index.json").exists()
+    if book.kind == "czlaw":
+        return (raw / code / "acts.json").exists()
     if book.kind == "jar":
         return all((raw / code / d.file).exists() for d in book.docs)
     return (raw / code).is_dir() if book.kind == "pdf" else (raw / f"{code}.zip").exists()
@@ -48,6 +50,21 @@ def main(argv: list[str] | None = None) -> None:
             if BOOKS[code].kind == "ucl":
                 from .ucl import parse_ucl_book  # needs pdfminer.six (dev/build extra)
                 parsed = parse_ucl_book(args.raw / code, BOOKS[code])
+            elif BOOKS[code].kind == "eurlex":
+                from .eurlex import parse_eurlex_book  # queries EUR-Lex metadata (network)
+                parsed = parse_eurlex_book(args.raw / code, BOOKS[code], target)
+            elif BOOKS[code].kind == "ad":
+                from .ad import parse_ad_book
+                parsed = parse_ad_book(args.raw / code, BOOKS[code])
+            elif BOOKS[code].kind == "czlaw":
+                from .czlaw import parse_czlaw_book
+                parsed = parse_czlaw_book(args.raw / code, BOOKS[code])
+            elif BOOKS[code].kind == "forms":
+                from .forms import parse_forms_book
+                parsed = parse_forms_book(args.raw / code, BOOKS[code])
+            elif BOOKS[code].kind == "tcds":
+                from .tcds import parse_tcds_book  # needs pdfminer.six (dev/build extra)
+                parsed = parse_tcds_book(args.raw / code, BOOKS[code])
             elif BOOKS[code].kind == "jar":
                 from .jar import parse_jar_book  # needs pdfminer.six (dev/build extra)
                 parsed = parse_jar_book(args.raw / code, BOOKS[code])

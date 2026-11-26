@@ -28,9 +28,15 @@ Built by a CPL(A)/IR flight instructor who got tired of scrolling 1,500-page PDF
 | `CS22` | CS-22 Sailplanes and Powered Sailplanes, Amendment 3 (from the PDF; the Easy Access Rules stop at Amendment 2) |
 | `SC22` | Final EASA Special Conditions, Equivalent Safety Findings, Deviations and Certification Memoranda tagged CS-22 (PDF) |
 | `JAR22` | JAR-22 Sailplanes and Powered Sailplanes, Amendment 6 (JAA, 2001; superseded by CS-22). **Only in self-built indexes**: there is no official source to download it from, so the PDF must be supplied as `data/raw/JAR22/jar22.pdf` |
+| `OCCURRENCE` | Occurrence reporting: Regulation (EU) No 376/2014 and Implementing Regulation (EU) 2015/1018, with GM |
+| `TCDS` | EASA type-certificate data sheets EASA.A.030 (Glasflügel 304), A.628 (TwinShark), A.442 (VSO 10), A.143 (Stemme TSA-M), A.241 (Glasflügel sailplanes); current issue read from the EASA type page, one rule per model section |
+| `AD` | EASA airworthiness directives for those types (EASA Safety Publications Tool): dates, affected types, referenced SB, supersedure |
+| `FORMS` | Catalogue of the current ÚCL and EASA forms: number, revision, publication date and link (not the form contents) |
 | `UCL_SM` | Czech national: *Směrnice ÚCL*, directives of the Czech Civil Aviation Authority (CAA-TI, CAA-ST, CAA/S-SP, ÚCL-2xx), in Czech (PDF) |
 | `UCL_PO` | Czech national: *Poradní oběžníky ÚCL*, advisory circulars (PO/ST, PO/TI to L8/A, Part M/ML/145, PO-SL), in Czech (PDF) |
 | `CZ_L` | Czech national: *Letecké předpisy řady L* (L 1-L 19, L 8/A, L 14H, L 4444, L 7030, L 8168, L 8400, L Frazeologie, ...), one rule per chapter, in Czech (PDF from LIS ŘLP ČR) |
+| `CZ_LAW` | Czech laws and decrees from e-Sbírka with their status (in force / repealed when and by which act): 49/1997 and 108/1997 Sb. (civil aviation), 262/2006 Sb., 133/1985 Sb., 50/1978 → 250/2021 Sb., 505/1990 Sb., 69/1991 Sb., 262/2000 Sb., 513/1991 → 90/2012 Sb., 171/2023 Sb.; one rule per section |
+| `EU_STATUS` | Legal status of every EU act cited in the index (EUR-Lex metadata): in force or not, end of validity, repealed by |
 
 Every rule keeps its stable EASA `ERulesId`, type (**IR** binding / **AMC** / **GM** / **CS**), location in the
 regulation, amending regulation, applicability date and its linked AMC/GM. Tables and list structure are preserved.

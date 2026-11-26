@@ -56,6 +56,7 @@ class Book:
 
 _CONSULT = "https://www.easa.europa.eu/en/document-library/product-certification-consultations/"
 _UCL = "https://www.caa.gov.cz/dokumenty/predpisy/"
+_TC = "https://www.easa.europa.eu/en/document-library/type-certificates/aircraft-cs-25-cs-22-cs-23-cs-vla-cs-lsa/"
 
 
 BOOKS: dict[str, Book] = {
@@ -137,6 +138,14 @@ BOOKS: dict[str, Book] = {
             landing_page="https://www.easa.europa.eu/en/document-library/easy-access-rules/"
             "easy-access-rules-information-security-regulations-eu-2023203-and-20221645",
         ),
+        Book(
+            code="OCCURRENCE",
+            title="Easy Access Rules for Occurrence Reporting (Regulation (EU) No 376/2014, Implementing Regulation "
+            "(EU) 2015/1018)",
+            xml_download_id=138600,
+            landing_page="https://www.easa.europa.eu/en/document-library/easy-access-rules/"
+            "occurrence-reporting-rule-book-easy-access-rules",
+        ),
         # AMC-20 is published per amendment, each with its own download id: bump it with each new amendment.
         Book(
             code="AMC20",
@@ -217,6 +226,48 @@ BOOKS: dict[str, Book] = {
             listing=(_UCL + "poradni-obezniky/",),
             content_type="PO",
         ),
+        # TCDS of selected types: add a type by adding its EASA type-certificate page (tcds.py reads the current
+        # issue from the page on every fetch).
+        Book(
+            code="TCDS",
+            title="EASA Type-Certificate Data Sheets: HPH Glasflügel 304 (A.030), TwinShark (A.628), VSO 10 (A.442), "
+            "Stemme TSA-M (A.143), Glasflügel (A.241)",
+            xml_download_id=0,
+            landing_page="https://www.easa.europa.eu/en/document-library/type-certificates",
+            kind="tcds",
+            listing=tuple(_TC + p for p in ("easaa030-hph", "easaa628-twinshark", "easaa442-vso-10",
+                                            "easaa143-stemme-tsa-m", "easaa241-glasfluegel")),
+        ),
+        # EASA ADs for the TCDS types above: listing = search keywords of the EASA Safety Publications Tool (ad.py
+        # keeps only ADs whose holder / type designation matches these types).
+        Book(
+            code="AD",
+            title="EASA Airworthiness Directives for Glasflügel 304 / HPH, TwinShark, VSO 10, Stemme TSA-M and "
+            "Glasflügel sailplanes",
+            xml_download_id=0,
+            landing_page="https://ad.easa.europa.eu/",
+            kind="ad",
+            listing=("HPH", "Glasfluegel", "Glasflugel", "Twin Shark", "VSO 10", "TSA-M", "Libelle", "Kestrel",
+                     "Hornet", "Mosquito"),
+        ),
+        # Catalogue of the current ÚCL and EASA forms (number, revision, date, link) - forms.py reads the listing
+        # pages on every fetch.
+        Book(
+            code="FORMS",
+            title="Formuláře ÚCL a EASA - catalogue of current Czech CAA and EASA forms (number, revision, date, link)",
+            xml_download_id=0,
+            landing_page="https://www.caa.gov.cz/dokumenty/formulare/",
+            kind="forms",
+            listing=tuple("https://www.caa.gov.cz/" + p for p in (
+                "dokumenty/formulare/formulare-sekce-technicke/",
+                "dokumenty/formulare/formulare-sekce-letove/",
+                "dokumenty/formulare/formulare-sekce-spravni-a-bezpecnostni/",
+                "dokumenty/formulare/formulare-sekce-provozni/formulare-odboru-navigacnich-sluzeb/",
+                "formulare-oddeleni-letist/",
+                "dokumenty/formulare/formulare-sekce-provozni/formulare-oddeleni-bezpecnostniho/",
+                "dokumenty/formulare/formulare-sekce-provozni/formulare-odboru-uas-a-registru/",
+                "dokumenty/formulare/dobrovolne-hlaseni-udalosti-v-civilnim-letectvi/")),
+        ),
         # JAR-22 (JAA, superseded by CS-22 in 2003, still in the certification basis of older types). Not
         # downloadable anywhere official: built only where data/raw/JAR22/jar22.pdf has been supplied (jar.py).
         Book(
@@ -237,6 +288,27 @@ BOOKS: dict[str, Book] = {
             landing_page="https://aim.rlp.cz/predpisy/predpisy/index.htm",
             kind="lis",
             content_type="L",
+        ),
+        # Czech laws and decrees with their status from e-Sbírka (czlaw.py). listing = 'year/number' of each act;
+        # repealed acts stay listed so that their status (repealed when, by which act) can be checked.
+        Book(
+            code="CZ_LAW",
+            title="Czech laws and decrees (e-Sbírka) with status: civil aviation 49/1997 + 108/1997, labour code, "
+            "fire protection, electrical qualification, metrology, commercial law, whistleblower protection",
+            xml_download_id=0,
+            landing_page="https://e-sbirka.gov.cz/",
+            kind="czlaw",
+            listing=("1997/49", "1997/108", "2006/262", "1985/133", "1978/50", "2021/250", "1990/505", "1991/69",
+                     "2000/262", "1991/513", "2012/90", "2023/171"),
+        ),
+        # Legal status of the EU acts cited by the books above (EUR-Lex metadata). Keep it LAST: it is built from
+        # the citations in the books built before it (eurlex.py).
+        Book(
+            code="EU_STATUS",
+            title="Status of EU acts - in force / no longer in force, end of validity, repealed by (EUR-Lex metadata)",
+            xml_download_id=0,
+            landing_page="https://eur-lex.europa.eu/",
+            kind="eurlex",
         ),
     ]
 }

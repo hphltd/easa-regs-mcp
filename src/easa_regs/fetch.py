@@ -45,6 +45,21 @@ def fetch(code: str, raw_dir: Path = RAW_DIR) -> Path:
     if book.kind == "lis":
         from .lis import fetch_book as fetch_lis
         return fetch_lis(book, raw_dir, _download)
+    if book.kind == "eurlex":                     # the status is queried at build time (needs the cited acts)
+        from .eurlex import fetch_book as fetch_eurlex
+        return fetch_eurlex(book, raw_dir)
+    if book.kind == "ad":
+        from .ad import fetch_book as fetch_ad
+        return fetch_ad(book, raw_dir)
+    if book.kind == "czlaw":
+        from .czlaw import fetch_book as fetch_czlaw
+        return fetch_czlaw(book, raw_dir)
+    if book.kind == "forms":
+        from .forms import fetch_book as fetch_forms
+        return fetch_forms(book, raw_dir)
+    if book.kind == "tcds":
+        from .tcds import fetch_book as fetch_tcds
+        return fetch_tcds(book, raw_dir, _download)
     if book.kind == "jar":                        # supplied locally, there is nothing to download
         folder = raw_dir / code
         have = all((folder / d.file).exists() for d in book.docs)
